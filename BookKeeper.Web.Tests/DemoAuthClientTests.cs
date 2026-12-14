@@ -58,4 +58,16 @@ public class DemoAuthClientTests
         Assert.False(loggedIn);
         Assert.False(_tokens.IsLoggedIn);
     }
+
+    [Fact]
+    public async Task RegisterAsync_NewUser_StoresOnlyTheHash()
+    {
+        // Act
+        await _client.RegisterAsync(Username, Password, Roles.LibraryUser);
+
+        // Assert
+        var stored = _users.GetByUsername(Username)!.PasswordHash;
+        Assert.NotEqual(Password, stored);
+        Assert.DoesNotContain(Password, stored);
+    }
 }
