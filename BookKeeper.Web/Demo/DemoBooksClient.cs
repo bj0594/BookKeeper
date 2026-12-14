@@ -22,7 +22,11 @@ public class DemoBooksClient : IBooksClient
         return Task.FromResult(books.Select(ToDto).ToList());
     }
 
-    public Task AddBookAsync(string title, string author) => Task.CompletedTask;
+    public Task AddBookAsync(string title, string author)
+    {
+        _books.AddBook(title, author);
+        return Task.CompletedTask;
+    }
 
     public Task LoanBookAsync(Guid id) => Task.CompletedTask;
 
