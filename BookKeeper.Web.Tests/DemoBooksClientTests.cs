@@ -86,4 +86,19 @@ public class DemoBooksClientTests
         var loans = await _client.GetLoansAsync();
         Assert.Equal(dune.Id, Assert.Single(loans).Id);
     }
+
+    [Fact]
+    public async Task ReturnBookAsync_OwnLoan_IsNoLongerLoaned()
+    {
+        // Arrange
+        LogIn(Roles.LibraryUser);
+        var dune = _books.AddBook("Dune", "Frank Herbert");
+        _books.LoanBook(dune.Id, _userId);
+
+        // Act
+        await _client.ReturnBookAsync(dune.Id);
+
+        // Assert
+        Assert.Empty(_books.GetLoans(_userId));
+    }
 }
