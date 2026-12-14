@@ -152,7 +152,7 @@ public class BooksPageTests : BunitContext
         Render<BooksPage>();
 
         // Assert
-        Assert.EndsWith("/login", navigation.Uri);
+        Assert.Equal(BasePathNavigationManager.AppBaseUri + "login", navigation.Uri);
         Assert.False(_tokens.IsLoggedIn);
     }
 
