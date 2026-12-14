@@ -23,4 +23,17 @@ public class DemoBannerTests : BunitContext
         Assert.Contains("reader", text);
         Assert.Contains("demo", text);
     }
+
+    [Fact]
+    public void DemoBanner_DemoOff_ShowsNothing()
+    {
+        // Arrange
+        Services.AddSingleton(new DemoMode(false));
+
+        // Act
+        var banner = Render<DemoBanner>();
+
+        // Assert
+        Assert.Empty(banner.FindAll(".demo-banner"));
+    }
 }
