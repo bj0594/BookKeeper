@@ -7,6 +7,7 @@ using BookKeeper.Web.Api;
 namespace BookKeeper.Web.Demo;
 
 // Registers and logs in without the API, for the live demo. The users live in memory in this browser tab.
+// The rules are the same as in AuthService: a username can be used once, and there can only be one librarian.
 public class DemoAuthClient : IAuthClient
 {
     private readonly IUserRepository _users;
@@ -34,7 +35,7 @@ public class DemoAuthClient : IAuthClient
 
     public Task<bool> RegisterAsync(string username, string password, string role)
     {
-        if (_users.GetByUsername(username) is not null)
+        if (_users.GetByUsername(username) is not null || (role == Roles.Librarian && _users.HasRole(Roles.Librarian)))
         {
             return Task.FromResult(false);
         }
