@@ -102,7 +102,7 @@ public class LoansPageTests : BunitContext
         Render<LoansPage>();
 
         // Assert
-        Assert.EndsWith("/login", navigation.Uri);
+        Assert.Equal(BasePathNavigationManager.AppBaseUri + "login", navigation.Uri);
         Assert.False(_tokens.IsLoggedIn);
     }
 }
