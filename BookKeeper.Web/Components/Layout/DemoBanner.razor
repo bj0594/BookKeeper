@@ -1,2 +1,8 @@
 @using BookKeeper.Web.Demo
 @inject DemoMode Demo
+
+<aside class="demo-banner">
+    <strong>Live demo.</strong>
+    Log in as <code>@DemoData.LibrarianName</code> or <code>@DemoData.ReaderName</code>, with the password <code>@DemoData.Password</code>.
+    Everything stays in this browser tab, and reloading the page starts the demo over.
+</aside>
