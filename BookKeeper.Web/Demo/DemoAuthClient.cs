@@ -1,3 +1,5 @@
+using System.Security.Cryptography;
+using System.Text;
 using BookKeeper.Core;
 using BookKeeper.Core.Repository;
 using BookKeeper.Web.Api;
@@ -19,7 +21,7 @@ public class DemoAuthClient : IAuthClient
     public Task<bool> LoginAsync(string username, string password)
     {
         var user = _users.GetByUsername(username);
-        if (user is null || user.PasswordHash != password)
+        if (user is null || user.PasswordHash != Hash(password))
         {
             return Task.FromResult(false);
         }
@@ -32,7 +34,10 @@ public class DemoAuthClient : IAuthClient
 
     public Task<bool> RegisterAsync(string username, string password, string role)
     {
-        _users.Add(new User { Id = Guid.NewGuid(), Username = username, PasswordHash = password, Role = role });
+        _users.Add(new User { Id = Guid.NewGuid(), Username = username, PasswordHash = Hash(password), Role = role });
         return Task.FromResult(true);
     }
+
+    // SHA-256 is enough here, because the demo users only live in this tab. The API uses BCrypt.
+    public static string Hash(string password) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(password)));
 }
