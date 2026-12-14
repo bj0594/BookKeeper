@@ -34,7 +34,7 @@
         _failed = !await Auth.RegisterAsync(_username, _password, _role);
         if (!_failed)
         {
-            Navigation.NavigateTo("/login");
+            Navigation.NavigateTo("login");
         }
     }
 }
