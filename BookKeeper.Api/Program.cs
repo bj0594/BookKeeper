@@ -45,6 +45,13 @@ builder.Services.AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationSc
 
 builder.Services.AddAuthorization();
 
+// The frontend runs in the browser (Blazor WebAssembly), on another address than the API, so the browser asks
+// the API first if the frontend may call it (CORS). Cors:Origins in appsettings.json lists the frontend's addresses.
+builder.Services.AddCors(options => options.AddDefaultPolicy(policy =>
+    policy.WithOrigins(builder.Configuration.GetSection("Cors:Origins").Get<string[]>() ?? [])
+        .AllowAnyHeader()
+        .AllowAnyMethod()));
+
 // GET /health is Healthy only when the API can reach the database.
 builder.Services.AddHealthChecks()
     .AddDbContextCheck<BookKeeperDbContext>();
@@ -73,6 +80,7 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
+app.UseCors();
 app.UseAuthentication();
 app.UseAuthorization();
 
