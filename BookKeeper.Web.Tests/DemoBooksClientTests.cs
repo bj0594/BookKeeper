@@ -101,4 +101,18 @@ public class DemoBooksClientTests
         // Assert
         Assert.Empty(_books.GetLoans(_userId));
     }
+
+    [Fact]
+    public async Task DeleteBookAsync_AvailableBook_IsRemoved()
+    {
+        // Arrange
+        LogIn(Roles.Librarian);
+        var dune = _books.AddBook("Dune", "Frank Herbert");
+
+        // Act
+        await _client.DeleteBookAsync(dune.Id);
+
+        // Assert
+        Assert.Empty(_books.GetBooks());
+    }
 }
