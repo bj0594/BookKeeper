@@ -42,4 +42,20 @@ public class DemoBooksClientTests
         Assert.Equal(2, books.Count);
         Assert.True(books.Single(b => b.Id == dune.Id).IsLoaned);
     }
+
+    [Fact]
+    public async Task GetBooksAsync_LibraryUser_ReturnsOnlyAvailable()
+    {
+        // Arrange
+        LogIn(Roles.LibraryUser);
+        var dune = _books.AddBook("Dune", "Frank Herbert");
+        _books.AddBook("1984", "George Orwell");
+        _books.LoanBook(dune.Id, Guid.NewGuid());
+
+        // Act
+        var books = await _client.GetBooksAsync();
+
+        // Assert
+        Assert.Equal("1984", Assert.Single(books).Title);
+    }
 }
