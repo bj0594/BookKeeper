@@ -1,0 +1,32 @@
+using BookKeeper.Core;
+using BookKeeper.Core.Repository;
+using BookKeeper.Web.Api;
+using BookKeeper.Web.Demo;
+
+namespace BookKeeper.Web.Tests;
+
+// The live demo logs in without the API. The rules are the same as in AuthService.
+public class DemoAuthClientTests
+{
+    private const string Username = "anna";
+    private const string Password = "Secret-123";
+
+    private readonly FakeUserRepository _users = new();
+    private readonly TokenStore _tokens = new();
+    private readonly DemoAuthClient _client;
+
+    public DemoAuthClientTests()
+    {
+        _client = new DemoAuthClient(_users, _tokens);
+    }
+
+    [Fact]
+    public async Task RegisterAsync_NewUser_ReturnsTrue()
+    {
+        // Act
+        var registered = await _client.RegisterAsync(Username, Password, Roles.LibraryUser);
+
+        // Assert
+        Assert.True(registered);
+    }
+}
