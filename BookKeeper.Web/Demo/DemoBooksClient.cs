@@ -15,6 +15,9 @@ public class DemoBooksClient : IBooksClient
         _tokens = tokens;
     }
 
+    // DemoAuthClient puts the user id in the token.
+    private Guid CurrentUserId => Guid.Parse(_tokens.Token!);
+
     public Task<List<BookDto>> GetBooksAsync()
     {
         // The librarian sees every book, and a library user only the available ones, as in BooksController.
@@ -28,11 +31,18 @@ public class DemoBooksClient : IBooksClient
         return Task.CompletedTask;
     }
 
-    public Task LoanBookAsync(Guid id) => Task.CompletedTask;
+    public Task LoanBookAsync(Guid id)
+    {
+        _books.LoanBook(id, CurrentUserId);
+        return Task.CompletedTask;
+    }
 
     public Task DeleteBookAsync(Guid id) => Task.CompletedTask;
 
-    public Task<List<BookDto>> GetLoansAsync() => Task.FromResult(new List<BookDto>());
+    public Task<List<BookDto>> GetLoansAsync()
+    {
+        return Task.FromResult(_books.GetLoans(CurrentUserId).Select(ToDto).ToList());
+    }
 
     public Task ReturnBookAsync(Guid id) => Task.CompletedTask;
 
