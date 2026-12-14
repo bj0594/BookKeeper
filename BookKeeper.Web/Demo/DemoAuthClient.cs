@@ -19,7 +19,7 @@ public class DemoAuthClient : IAuthClient
     public Task<bool> LoginAsync(string username, string password)
     {
         var user = _users.GetByUsername(username);
-        if (user is null)
+        if (user is null || user.PasswordHash != password)
         {
             return Task.FromResult(false);
         }
