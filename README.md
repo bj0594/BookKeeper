@@ -1,6 +1,8 @@
 # BookKeeper
 
-BookKeeper is a small library system. Users register and log in with a JWT, and have one of two roles: the librarian adds and deletes books and sees every book, and library users see the available books, loan them, see their own loans and return them. Each loan is tied to the user who made it, so a user only sees and returns their own loans. The domain logic and the API contract were both built with test-driven development (red, green, refactor). The API stores the books in PostgreSQL through EF Core, a Blazor frontend lets users do the whole flow in the browser, and the whole system runs with Docker Compose.
+BookKeeper is a small library system. Users register and log in with a JWT, and have one of two roles: the librarian adds and deletes books and sees every book, and library users see the available books, loan them, see their own loans and return them. Each loan is tied to the user who made it, so a user only sees and returns their own loans. The domain logic and the API contract were both built with test-driven development (red, green, refactor). The API stores the books in PostgreSQL through EF Core, a Blazor WebAssembly frontend lets users do the whole flow in the browser, and the whole system runs with Docker Compose.
+
+**Live demo:** https://bj0594.github.io/BookKeeper/. Log in as `librarian` or `reader`, with the password `demo`. The demo runs in the browser without the API: it uses the same rules from `BookKeeper.Core`, and reloading the page starts it over. See [Use the live demo](#use-the-live-demo).
 
 ## Requirements
 
@@ -15,13 +17,15 @@ From the repository root:
 dotnet test
 ```
 
-This runs 62 tests:
+This runs 81 tests:
 - 12 domain tests for `BookService` (`BookKeeper.Tests/Domain`)
 - 26 API contract tests, one for each line in `Documentation/api.md`: 18 for `/books` and 8 for `/auth` (`BookKeeper.Tests/Api`)
 - 1 startup test that checks that the API refuses to start without a valid JWT key (`BookKeeper.Tests/Api/StartupTests.cs`)
+- 1 CORS test that checks that the browser may call the API from the frontend (`BookKeeper.Tests/Api/CorsTests.cs`)
 - 23 frontend tests for the pages and the API client (`BookKeeper.Web.Tests`)
+- 18 tests for the live demo: the demo clients, the demo data and the banner (`BookKeeper.Web.Tests/Demo*Tests.cs`)
 
-The tests use `FakeBookRepository` and `FakeUserRepository`, so they do not need Docker or a database. `BookKeeperFactory` gives the API a test JWT key, so the tests need no `.env` or user-secrets either. The API tests register and log in through the API, and send the token like a real client. The frontend tests render the pages with bUnit and a fake API client, so they do not need the API.
+The tests use `FakeBookRepository` and `FakeUserRepository`, so they do not need Docker or a database. `BookKeeperFactory` gives the API a test JWT key, so the tests need no `.env` or user-secrets either. The API tests register and log in through the API, and send the token like a real client. The frontend tests render the pages with bUnit and a fake API client, so they do not need the API. `BasePathNavigationManager` runs the pages under `/BookKeeper/`, as on GitHub Pages.
 
 ## Run with Docker Compose
 
@@ -115,10 +119,10 @@ Without a valid token, the book endpoints answer `401 Unauthorized`. With the wr
 
 ## Use the frontend
 
-The frontend is a Blazor app (`BookKeeper.Web`). It only talks to the API over HTTP, like Scalar and the `.http` file do.
+The frontend is a Blazor WebAssembly app (`BookKeeper.Web`): it runs in the browser, and talks to the API over HTTP, like Scalar and the `.http` file do. The API allows the frontend's addresses (`Cors:Origins` in `BookKeeper.Api/appsettings.json`).
 
-- With Docker Compose: `docker compose up --build -d`, and open `http://localhost:5100`.
-- Without Docker: start the API, then `dotnet run --project BookKeeper.Web`, and open the address in the log (`http://localhost:5020`). The frontend finds the API through `ApiBaseUrl` in `BookKeeper.Web/appsettings.Development.json`.
+- With Docker Compose: `docker compose up --build -d`, and open `http://localhost:5100`. nginx sends the app to the browser.
+- Without Docker: start the API, then `dotnet run --project BookKeeper.Web`, and open the address in the log (`http://localhost:5020`). The frontend finds the API through `ApiBaseUrl` in `BookKeeper.Web/wwwroot/appsettings.json` (`http://localhost:8080/`, the API in Docker Compose).
 
 The flow in the browser:
 
@@ -129,6 +133,16 @@ The flow in the browser:
 5. **Log out** in the menu. To be two users at the same time, use a normal window for one and a private window for the other.
 
 The login lasts while the tab is open. Reloading the page (F5) logs you out, and so does an expired token (after one hour).
+
+## Use the live demo
+
+https://bj0594.github.io/BookKeeper/ is the same frontend, published by `.github/workflows/pages.yml` on each push to `master`. GitHub Pages only serves files, so there is no API: the workflow writes `"Demo": true` to `appsettings.json`, and `Program.cs` gives the pages `DemoBooksClient` and `DemoAuthClient` instead of the API clients. They use `BookService` and the fake repositories from `BookKeeper.Core` in the browser, so the rules are the same.
+
+- `librarian` / `demo`: add and delete books. The Hobbit is loaned, so deleting it shows the error message.
+- `reader` / `demo`: The Hobbit is under **My loans**. Return it, and loan other books.
+- **Register** works too, but a second librarian is refused, as in the API.
+
+Everything lives in the browser tab. Reloading the page starts the demo over. To try the demo locally, add `"Demo": true` to `BookKeeper.Web/wwwroot/appsettings.json` and run `dotnet run --project BookKeeper.Web` (take the line out again before you commit).
 
 ## Test the API manually
 
@@ -165,8 +179,9 @@ Open `BookKeeper.Api/BookKeeper.Api.http` in VS Code with the REST Client extens
 | `BookKeeper.Api/Dtos` | Request bodies: `RegisterRequest`, `LoginRequest` and `CreateBookRequest` |
 | `BookKeeper.Tests/Domain` | Domain tests |
 | `BookKeeper.Tests/Api` | API contract tests, the startup test, `AuthHelper` (logs in a test user) and `BookKeeperFactory` (the API with the fakes and a test JWT key) |
-| `BookKeeper.Web` | Blazor frontend: the pages (`Components/Pages`), the API clients and `TokenStore` (`Api/`), the style (`wwwroot/app.css`) and the `Dockerfile` |
-| `BookKeeper.Web.Tests` | Frontend tests with bUnit, the fake clients and `StubHandler` (a fake API for `BooksClient`) |
+| `BookKeeper.Web` | Blazor WebAssembly frontend: the pages (`Components/Pages`), the API clients and `TokenStore` (`Api/`), the demo clients and data (`Demo/`), the style (`wwwroot/app.css`), the settings (`wwwroot/appsettings.json`), and the `Dockerfile` with `nginx.conf` |
+| `BookKeeper.Web.Tests` | Frontend tests with bUnit, the fake clients, `StubHandler` (a fake API for `BooksClient`), `BasePathNavigationManager` (the app under `/BookKeeper/`), and the tests for the demo |
+| `.github/workflows/pages.yml` | Tests, publishes the live demo on GitHub Pages, and checks it with a smoke test |
 | `docker-compose.yaml` | The API, the frontend, PostgreSQL, pgAdmin and Traefik. The secrets come from `.env` |
 | `.env.example` | The values `.env` must have, without the secrets. Copy it to `.env` |
 | `Documentation/diagrams` | The diagrams in Mermaid: architecture, login and token, main flow, data |
@@ -174,7 +189,7 @@ Open `BookKeeper.Api/BookKeeper.Api.http` in VS Code with the REST Client extens
 
 `BookService` only depends on `IBookRepository`, and `AuthService` on `IUserRepository` and `JwtOptions`. The API uses `EfBookRepository` and `EfUserRepository` (PostgreSQL), and the tests use `FakeBookRepository` and `FakeUserRepository` (memory). The controllers read the user id from the token and pass it to `BookService`, which passes it to the repository.
 
-The frontend pages only know `IBooksClient` and `IAuthClient`. In the app they are `BooksClient` and `AuthClient`, which call the API with the token from `TokenStore`, and in the tests they are `FakeBooksClient` and `FakeAuthClient`.
+The frontend pages only know `IBooksClient` and `IAuthClient`. In the app they are `BooksClient` and `AuthClient`, which call the API with the token from `TokenStore`. In the live demo they are `DemoBooksClient` and `DemoAuthClient`, which use `BookService` from Core in the browser. In the tests they are `FakeBooksClient` and `FakeAuthClient`.
 
 ## Architecture review
 
@@ -184,11 +199,11 @@ A review of BookKeeper as it is at the end of module 3: how the system is built,
 
 The diagrams: [architecture](Documentation/diagrams/architecture.md), [login and token](Documentation/diagrams/login-and-token.md), [main flow](Documentation/diagrams/main-flow.md) and [data](Documentation/diagrams/data.md).
 
-- **Where the components run.** Everything runs in Docker Compose on one machine (`docker-compose.yaml`): `traefik` (ingress), `web` (Blazor Server), `api` (ASP.NET Core), `db` (PostgreSQL 17) and `pgadmin`. Without Docker, the API and the frontend can run with `dotnet run`, with the database still in Docker.
-- **How they communicate.** The browser talks to `web` over HTTP and a WebSocket (SignalR). `web` calls `api` over HTTP on its service name, `http://api:8080/`. Traefik sends every request on `localhost:80` to `api`. `api` reaches `db` through EF Core and Npgsql on `db:5432`, and so does pgAdmin. Scalar and the REST Client file call `api` directly on `localhost:8080`.
-- **Where data is stored.** The books and users are in the tables `Books` and `Users` in PostgreSQL, in the volume `db_data`, so they survive restarts and `docker compose down`. Passwords are stored only as BCrypt hashes. The token is kept in `web`, in memory, once per browser tab (`TokenStore`).
+- **Where the components run.** Everything runs in Docker Compose on one machine (`docker-compose.yaml`): `traefik` (ingress), `web` (nginx with the Blazor WebAssembly files), `api` (ASP.NET Core), `db` (PostgreSQL 17) and `pgadmin`. Without Docker, the API and the frontend can run with `dotnet run`, with the database still in Docker.
+- **How they communicate.** The browser gets the app from `web` over HTTP, and the app then calls `api` from the browser on `http://localhost:8080/`, which the API allows (CORS). Traefik sends every request on `localhost:80` to `api`. `api` reaches `db` through EF Core and Npgsql on `db:5432`, and so does pgAdmin. Scalar and the REST Client file call `api` directly on `localhost:8080`.
+- **Where data is stored.** The books and users are in the tables `Books` and `Users` in PostgreSQL, in the volume `db_data`, so they survive restarts and `docker compose down`. Passwords are stored only as BCrypt hashes. The token is kept in the browser, in memory, once per tab (`TokenStore`).
 - **How the user is identified.** Login checks the password with BCrypt and returns a JWT signed with `Jwt:Key` (HMAC-SHA256), with the claims `sub` (user id), `unique_name` and `role`, valid for one hour. The key comes from `.env` in Docker Compose and from user-secrets with `dotnet run`, never from the repository. Every later request sends the token as `Authorization: Bearer <token>`. The API checks the signature, issuer, audience and expiry, reads the user id from `sub`, and the role decides what `[Authorize(Roles = …)]` allows.
-- **What depends on what.** `web` depends on `api`, and knows nothing about `BookKeeper.Core` or the database. `api` depends on `db`: it starts when `db` is healthy, and `/health` is `Unhealthy` when it can't reach it. Inside the API, `BookKeeper.Api` uses `BookKeeper.Core`, and `BookKeeper.Infrastructure` implements the repository interfaces from Core, so Core depends on nothing. Traefik depends on the Docker Engine, because it reads the labels through `docker.sock`.
+- **What depends on what.** The frontend depends on `api`, and never touches the database. It uses `BookKeeper.Core` only in the live demo, where there is no API. `api` depends on `db`: it starts when `db` is healthy, and `/health` is `Unhealthy` when it can't reach it. Inside the API, `BookKeeper.Api` uses `BookKeeper.Core`, and `BookKeeper.Infrastructure` implements the repository interfaces from Core, so Core depends on nothing. Traefik depends on the Docker Engine, because it reads the labels through `docker.sock`.
 
 ### Weaknesses
 
@@ -215,7 +230,7 @@ The diagrams: [architecture](Documentation/diagrams/architecture.md), [login and
 
 **4. No HTTPS**
 
-- **Problem:** All traffic is plain HTTP. Both `Program.cs` files call `UseHttpsRedirection()`, but the containers have no HTTPS port, so it does nothing.
+- **Problem:** All traffic is plain HTTP. The API's `Program.cs` calls `UseHttpsRedirection()`, but the container has no HTTPS port, so it does nothing.
 - **Consequence:** Passwords and tokens are sent in clear text, and anyone on the same network can read them and reuse the token.
 - **Solution:** TLS in Traefik: a self-signed certificate locally, and Let's Encrypt when the system has a real domain. The services behind Traefik can stay on HTTP inside the Docker network.
 - **Priority:** Medium locally, high in production. It builds on weakness 3, because one entry point is the natural place for TLS.
@@ -225,7 +240,7 @@ The diagrams: [architecture](Documentation/diagrams/architecture.md), [login and
 - [Specification](Documentation/Specification.md): requirements, flow, interface, test list, decisions and limitations
 - [API contract](Documentation/api.md): endpoints, requests, responses and status codes
 - [Architecture decision](Documentation/adr.md): secrets in configuration, and why they are read from environment variables
-- [Architecture](Documentation/diagrams/architecture.md): the containers, the clients, ports and dependencies
+- [Architecture](Documentation/diagrams/architecture.md): the containers, the clients, ports and dependencies, and the live demo
 - [Login and token](Documentation/diagrams/login-and-token.md): how a user is identified
 - [Main flow](Documentation/diagrams/main-flow.md): what a librarian and a library user can do
 - [Data](Documentation/diagrams/data.md): the tables in PostgreSQL

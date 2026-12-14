@@ -7,6 +7,7 @@ The domain logic is built with TDD and then made available through a REST API.
 Assignment 2: the API runs in Docker, stores the books in PostgreSQL through EF Core, and the whole system starts with Docker Compose (API, PostgreSQL, pgAdmin and Traefik), with a health check. No new functionality.
 Assignment 3: the API provides registration and login. It creates users, hashes and checks passwords, and returns a JWT after a successful login. The token identifies the user and their role, and limits what they can see and do.
 Frontend (optional, assignment 3): a Blazor app where the main flow can be done in the browser. It only talks to the API.
+Live demo (portfolio): the frontend runs in the browser (Blazor WebAssembly), and is published on GitHub Pages as a demo that needs no API. There it uses the rules from Core in the browser, with demo accounts, and the data is gone when the page is reloaded. With Docker Compose it uses the API as before.
 Architecture review (module 3): the system is mapped in Mermaid diagrams, its weaknesses are reviewed in the README, and one improvement is made: the secrets are moved out of the repository, and the API refuses to start without a valid JWT key (see [the ADR](adr.md)).
 Delivered as a GitHub repo with tests and a README.
 
@@ -15,6 +16,15 @@ Main flow (assignment 3):
 A user creates an account, chooses to be a librarian or library user, and logs in.
 
 Frontend: the main flow can be done in the browser (Register, Log in, Books, My loans, Log out)  ✔ BooksPage_TwoFromApi_ShowsBoth, BooksPage_AddBook_SendsItToTheApi, BooksPage_ClickLoan_SendsItToTheApi, BooksPage_ClickDelete_SendsItToTheApi, BooksPage_DeleteRejected_ShowsMessage, BooksPage_AddAfterRejectedDelete_ClearsMessage, BooksPage_NotLoggedIn_GoesToLogin, BooksPage_TokenExpired_GoesToLogin, BooksPage_LibraryUser_HidesAddAndDelete, BooksPage_Librarian_HidesLoan, BooksPage_LoanedBook_ShowsLoaned, LoansPage_TwoLoans_ShowsBoth, LoansPage_ClickReturn_SendsItToTheApi, LoansPage_NotLoggedIn_GoesToLogin, LoansPage_ReturnRejected_ShowsMessage, LoansPage_LoadRejected_ShowsMessage, LoansPage_TokenExpired_GoesToLogin, LoginPage_WrongPassword_ShowsError, LoginPage_ValidLogin_GoesToBooks, RegisterPage_UsernameTaken_ShowsError, RegisterPage_NewUser_GoesToLogin, LogoutPage_LoggedIn_ForgetsTokenAndGoesToLogin, LoanBook_Forbidden_ThrowsWithMessage
+- The frontend calls the API from the browser   ✔ Preflight_FromTheFrontend_AllowsTheOrigin
+- The pages stay under the base href (/BookKeeper/ on GitHub Pages)   ✔ LoginPage_ValidLogin_GoesToBooks, RegisterPage_NewUser_GoesToLogin, LogoutPage_LoggedIn_ForgetsTokenAndGoesToLogin, BooksPage_NotLoggedIn_GoesToLogin, BooksPage_TokenExpired_GoesToLogin, LoansPage_NotLoggedIn_GoesToLogin, LoansPage_TokenExpired_GoesToLogin
+
+Live demo:
+- Register and log in without the API, with the same rules   ✔ RegisterAsync_NewUser_ReturnsTrue, LoginAsync_RegisteredUser_SetsTokenAndRole, LoginAsync_WrongPassword_ReturnsFalse, RegisterAsync_NewUser_StoresOnlyTheHash, RegisterAsync_TakenUsername_ReturnsFalse, RegisterAsync_SecondLibrarian_ReturnsFalse
+- The books without the API, with the rules from BookService   ✔ GetBooksAsync_Librarian_ReturnsEveryBook, GetBooksAsync_LibraryUser_ReturnsOnlyAvailable, AddBookAsync_NewBook_IsInTheLibrary, LoanBookAsync_AvailableBook_IsInTheLoans, ReturnBookAsync_OwnLoan_IsNoLongerLoaned, DeleteBookAsync_AvailableBook_IsRemoved, DeleteBookAsync_LoanedBook_ThrowsConflictWithMessage
+- The demo starts with two accounts and five books   ✔ Fill_DemoAccount_CanLogIn, Fill_Books_OneIsLoanedByTheReader
+- Only the demo shows how to log in   ✔ DemoBanner_DemoOn_ShowsTheAccounts, DemoBanner_DemoOff_ShowsNothing
+- The demo is published on GitHub Pages   ✔ smoke-test in .github/workflows/pages.yml
 
 If librarian:
 Adds a book, sees it in the list, deletes it.
@@ -151,6 +161,21 @@ Frontend:
 - [x] Books page hides loan for the librarian
 - [x] Books page marks loaned books
 
+Live demo:
+- [x] The browser may call the API from the frontend's address (CORS)
+- [x] The pages send the user to an address under the base href
+- [x] The demo registers and logs in with the same rules as the API
+- [x] The demo lists, adds, loans, returns and deletes books with BookService
+- [x] The demo starts with a librarian, a library user and five books, one of them loaned
+- [x] The banner with the demo accounts is shown only in the demo
+- [x] The smoke test finds the demo on GitHub Pages, with the base href and Demo set
+
+Manual checks (live demo, on https://bj0594.github.io/BookKeeper/):
+- [ ] As librarian / demo: add a book, delete it, and try to delete The Hobbit (shows the error message)
+- [ ] As reader / demo: The Hobbit is under My loans. Return it, loan another book, and see it there
+- [ ] Reloading the page starts the demo over
+- [ ] With Docker Compose on http://localhost:5100, the browser calls the API (F12, Network: localhost:8080), and the console shows no CORS error
+
 Manual checks (frontend, in the browser with Docker Compose on http://localhost:5100):
 - [x] The main flow works in the browser, as Librarian and as LibraryUser (one in a private window)
 - [x] Deleting a loaned book shows the API's error message
@@ -195,12 +220,19 @@ Later questions:
 - Decision (assignment 3): The JWT secret was in appsettings.json (the assignment asked for it)
 - Decision (assignment 3): Scalar stays as the API reference, also for the token (already used in the project)
 - Decision (assignment 3): Docker stays as it is, and no CI (not part of this assignment)
-- Decision (frontend): Blazor Web App with Interactive Server, added after the API was complete. The server calls the API, so the API needs no CORS, and the frontend never touches the database
+- Decision (frontend): Blazor Web App with Interactive Server, added after the API was complete. The server calls the API, so the API needs no CORS, and the frontend never touches the database. Replaced by WebAssembly for the live demo (below)
 - Decision (frontend): The pages only know IBooksClient and IAuthClient, so the tests use fakes and need no API
 - Decision (frontend): The pages show only the buttons the user's role may use. The API still checks the role, so a wrong role gives 403 anyway
-- Decision (frontend): The frontend runs in Docker Compose on port 5100, and finds the API on its service name (http://api:8080/). It does not go through Traefik
+- Decision (frontend): The frontend runs in Docker Compose on port 5100. It does not go through Traefik
 - Limitation (frontend): The token is kept only while the tab is open. Reloading the page or an expired token (one hour) logs the user out
-- Limitation (frontend): The menu shows every link to everyone, because the layout is not interactive. A page the user may not use explains why, or sends them to log in
+- Limitation (frontend): The menu shows every link to everyone. A page the user may not use explains why, or sends them to log in
+- Decision (live demo): The frontend runs in the browser (Blazor WebAssembly), so it can be published on GitHub Pages, which only serves files. In Docker Compose, nginx serves the same files, and the browser calls the API on http://localhost:8080/ (ApiBaseUrl in wwwroot/appsettings.json). The API allows the frontend's addresses (Cors:Origins in appsettings.json)
+- Decision (live demo): On GitHub Pages there is no API, so pages.yml writes "Demo": true to appsettings.json. Then Program.cs gives the pages DemoBooksClient and DemoAuthClient instead of the API clients. They use BookService and the fake repositories from Core in the browser, so the rules are the same as in the API, and the pages don't know the difference
+- Decision (live demo): The demo starts with two accounts (librarian and reader, password demo) and five books, one loaned by the reader (DemoData). A banner shows the accounts, only in the demo
+- Decision (live demo): There is no JWT in the demo. The token in TokenStore is the user id, and the password is stored as SHA-256 (the users only live in the tab, and BCrypt is too slow in the browser)
+- Decision (live demo): The pages navigate without a slash first ("login", not "/login"), so the address stays under the base href (/BookKeeper/ on GitHub Pages)
+- Limitation (live demo): Everything is in memory in the browser tab. Reloading the page starts the demo over, and two tabs are two separate libraries
+- Limitation (live demo): Only the error a page can reach in the demo is turned into a message: deleting a loaned book. Loaning a loaned book or returning another user's loan can't happen there, because the pages only show available books and the user's own loans
 
 - Limitation: An unknown id gives 409 Conflict on loan, return and delete (no separate unknown id handling in the MVP, because the user picks a book from the list)
 - Limitation: An empty title or author is accepted

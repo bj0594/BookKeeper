@@ -6,7 +6,7 @@ How a user is identified: the password is hashed with BCrypt, login returns a JW
 sequenceDiagram
     autonumber
     actor user as User
-    participant web as web (Blazor)
+    participant web as BookKeeper.Web (in the browser)
     participant api as api
     participant db as db (PostgreSQL)
 
