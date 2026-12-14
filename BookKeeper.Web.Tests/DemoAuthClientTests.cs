@@ -83,4 +83,17 @@ public class DemoAuthClientTests
         // Assert
         Assert.False(registered);
     }
+
+    [Fact]
+    public async Task RegisterAsync_SecondLibrarian_ReturnsFalse()
+    {
+        // Arrange
+        await _client.RegisterAsync(Username, Password, Roles.Librarian);
+
+        // Act
+        var registered = await _client.RegisterAsync("bob", Password, Roles.Librarian);
+
+        // Assert
+        Assert.False(registered);
+    }
 }
