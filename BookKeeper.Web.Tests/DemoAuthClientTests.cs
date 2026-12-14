@@ -70,4 +70,17 @@ public class DemoAuthClientTests
         Assert.NotEqual(Password, stored);
         Assert.DoesNotContain(Password, stored);
     }
+
+    [Fact]
+    public async Task RegisterAsync_TakenUsername_ReturnsFalse()
+    {
+        // Arrange
+        await _client.RegisterAsync(Username, Password, Roles.LibraryUser);
+
+        // Act
+        var registered = await _client.RegisterAsync(Username, "Other-password-1", Roles.LibraryUser);
+
+        // Assert
+        Assert.False(registered);
+    }
 }
