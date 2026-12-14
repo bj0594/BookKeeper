@@ -1,9 +1,12 @@
+using System.Net;
 using BookKeeper.Core;
 using BookKeeper.Web.Api;
 
 namespace BookKeeper.Web.Demo;
 
 // Works like the API, without HTTP, for the live demo. The books live in memory in this browser tab.
+// The rules come from BookService in Core, and the role decides what the user sees, as in BooksController.
+// Only the error a page can reach in the demo is turned into an HttpRequestException: deleting a loaned book.
 public class DemoBooksClient : IBooksClient
 {
     private readonly BookService _books;
@@ -39,7 +42,16 @@ public class DemoBooksClient : IBooksClient
 
     public Task DeleteBookAsync(Guid id)
     {
-        _books.DeleteBook(id);
+        try
+        {
+            _books.DeleteBook(id);
+        }
+        catch (InvalidOperationException ex)
+        {
+            // The API answers 409 Conflict with the message, and BooksClient throws it like this, so the page shows it.
+            throw new HttpRequestException(ex.Message, null, HttpStatusCode.Conflict);
+        }
+
         return Task.CompletedTask;
     }
 
