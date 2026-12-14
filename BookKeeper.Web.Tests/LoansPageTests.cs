@@ -17,6 +17,7 @@ public class LoansPageTests : BunitContext
     {
         Services.AddSingleton<IBooksClient>(_client);
         Services.AddSingleton(_tokens);
+        Services.AddSingleton<NavigationManager>(new BasePathNavigationManager());
     }
 
     [Fact]
@@ -59,7 +60,7 @@ public class LoansPageTests : BunitContext
         Render<LoansPage>();
 
         // Assert
-        Assert.EndsWith("/login", navigation.Uri);
+        Assert.Equal(BasePathNavigationManager.AppBaseUri + "login", navigation.Uri);
     }
 
     [Fact]
