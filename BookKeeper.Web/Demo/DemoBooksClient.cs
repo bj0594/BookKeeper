@@ -44,7 +44,11 @@ public class DemoBooksClient : IBooksClient
         return Task.FromResult(_books.GetLoans(CurrentUserId).Select(ToDto).ToList());
     }
 
-    public Task ReturnBookAsync(Guid id) => Task.CompletedTask;
+    public Task ReturnBookAsync(Guid id)
+    {
+        _books.ReturnBook(id, CurrentUserId);
+        return Task.CompletedTask;
+    }
 
     // The same fields as the API sends.
     private static BookDto ToDto(Book book) => new(book.Id, book.Title, book.Author, book.IsLoaned, book.LoanedByUserId);
