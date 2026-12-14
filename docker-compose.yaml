@@ -71,15 +71,14 @@ services:
     volumes:
       - "/var/run/docker.sock:/var/run/docker.sock"
 
-  # The Blazor frontend on http://localhost:5100. Calls the API on its service name, not on localhost.
+  # The Blazor frontend on http://localhost:5100. nginx sends the app to the browser, and the app calls the API
+  # from there, on http://localhost:8080 (ApiBaseUrl in BookKeeper.Web/wwwroot/appsettings.json). The API allows it (CORS).
   web:
     build:
       context: .
       dockerfile: BookKeeper.Web/Dockerfile
-    environment:
-      ApiBaseUrl: http://api:8080/
     ports:
-      - "5100:8080"
+      - "5100:80"
     depends_on:
       - api
 
