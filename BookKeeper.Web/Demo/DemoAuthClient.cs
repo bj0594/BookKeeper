@@ -34,6 +34,11 @@ public class DemoAuthClient : IAuthClient
 
     public Task<bool> RegisterAsync(string username, string password, string role)
     {
+        if (_users.GetByUsername(username) is not null)
+        {
+            return Task.FromResult(false);
+        }
+
         _users.Add(new User { Id = Guid.NewGuid(), Username = username, PasswordHash = Hash(password), Role = role });
         return Task.FromResult(true);
     }
