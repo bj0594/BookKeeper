@@ -275,3 +275,44 @@ li button:first-of-type {
 p {
     color: var(--muted);
 }
+
+/* The live demo on GitHub Pages: a note card under the shelf, with the accounts to log in with. */
+.demo-banner {
+    box-sizing: border-box;
+    width: min(760px, calc(100% - 2rem));
+    margin: 1.25rem auto 0;
+    padding: 0.7rem 1rem;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--gold);
+    border-radius: 4px;
+    font-size: 0.95rem;
+}
+
+.demo-banner code {
+    padding: 0.05rem 0.35rem;
+    border-radius: 3px;
+    background: #efe6d2;
+    font-family: ui-monospace, Consolas, monospace;
+}
+
+/* On a phone the shelf wraps, so every link fits. */
+@media (max-width: 600px) {
+    nav {
+        flex-wrap: wrap;
+        gap: 0.4rem 1rem;
+        padding: 0.75rem 1rem;
+    }
+
+    nav .spacer {
+        display: none;
+    }
+
+    main {
+        margin-top: 1.5rem;
+    }
+
+    h1 {
+        font-size: 1.8rem;
+    }
+}
