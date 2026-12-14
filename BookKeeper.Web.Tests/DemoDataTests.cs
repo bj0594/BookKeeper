@@ -26,4 +26,16 @@ public class DemoDataTests
         // Assert
         Assert.True(loggedIn);
     }
+
+    [Fact]
+    public void Fill_Books_OneIsLoanedByTheReader()
+    {
+        // Act
+        DemoData.Fill(_books, _users);
+
+        // Assert
+        Assert.Equal(5, _books.GetBooks().Count);
+        var reader = _users.GetByUsername("reader")!;
+        Assert.Single(_books.GetLoans(reader.Id));
+    }
 }
