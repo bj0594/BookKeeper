@@ -1,37 +1,21 @@
-using BookKeeper.Web.Components;
 using BookKeeper.Web.Api;
+using BookKeeper.Web.Components;
+using Microsoft.AspNetCore.Components.Web;
+using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
 
-var builder = WebApplication.CreateBuilder(args);
+// The frontend runs in the browser (Blazor WebAssembly). wwwroot/index.html loads it, and Routes shows the pages in <div id="app">.
+var builder = WebAssemblyHostBuilder.CreateDefault(args);
+builder.RootComponents.Add<Routes>("#app");
+builder.RootComponents.Add<HeadOutlet>("head::after");
 
-// Add services to the container.
-builder.Services.AddRazorComponents()
-    .AddInteractiveServerComponents();
-
-// The pages get BooksClient when they ask for IBooksClient. ApiBaseUrl is the address of the API.
-builder.Services.AddHttpClient<IBooksClient, BooksClient>(client =>
-    client.BaseAddress = new Uri(builder.Configuration["ApiBaseUrl"]!));
-
-// One TokenStore per browser tab. AuthClient logs in and fills it.
+// One TokenStore for the app, which runs in one browser tab. AuthClient logs in and fills it.
 builder.Services.AddScoped<TokenStore>();
-builder.Services.AddHttpClient<IAuthClient, AuthClient>(client =>
-    client.BaseAddress = new Uri(builder.Configuration["ApiBaseUrl"]!));
 
-var app = builder.Build();
+// ApiBaseUrl in wwwroot/appsettings.json is the address of the API. The browser calls it directly, so the API allows
+// the frontend's address (CORS). Transient: each page gets a new BooksClient, which reads the token when it is created.
+var api = new Uri(builder.Configuration["ApiBaseUrl"]!);
+builder.Services.AddTransient(_ => new HttpClient { BaseAddress = api });
+builder.Services.AddTransient<IBooksClient, BooksClient>();
+builder.Services.AddTransient<IAuthClient, AuthClient>();
 
-// Configure the HTTP request pipeline.
-if (!app.Environment.IsDevelopment())
-{
-    app.UseExceptionHandler("/Error", createScopeForErrors: true);
-    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
-    app.UseHsts();
-}
-app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
-app.UseHttpsRedirection();
-
-app.UseAntiforgery();
-
-app.MapStaticAssets();
-app.MapRazorComponents<App>()
-    .AddInteractiveServerRenderMode();
-
-app.Run();
+await builder.Build().RunAsync();
