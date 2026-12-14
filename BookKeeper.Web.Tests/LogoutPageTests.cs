@@ -14,6 +14,7 @@ public class LogoutPageTests : BunitContext
     public LogoutPageTests()
     {
         Services.AddSingleton(_tokens);
+        Services.AddSingleton<NavigationManager>(new BasePathNavigationManager());
     }
 
     [Fact]
@@ -28,6 +29,6 @@ public class LogoutPageTests : BunitContext
         // Assert
         Assert.False(_tokens.IsLoggedIn);
         Assert.Null(_tokens.Role);
-        Assert.EndsWith("/login", navigation.Uri);
+        Assert.Equal(BasePathNavigationManager.AppBaseUri + "login", navigation.Uri);
     }
 }
