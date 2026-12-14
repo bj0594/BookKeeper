@@ -58,4 +58,17 @@ public class DemoBooksClientTests
         // Assert
         Assert.Equal("1984", Assert.Single(books).Title);
     }
+
+    [Fact]
+    public async Task AddBookAsync_NewBook_IsInTheLibrary()
+    {
+        // Arrange
+        LogIn(Roles.Librarian);
+
+        // Act
+        await _client.AddBookAsync("Dune", "Frank Herbert");
+
+        // Assert
+        Assert.Equal("Dune", Assert.Single(_books.GetBooks()).Title);
+    }
 }
