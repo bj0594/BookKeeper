@@ -44,4 +44,18 @@ public class DemoAuthClientTests
         Assert.True(_tokens.IsLoggedIn);
         Assert.Equal(Roles.LibraryUser, _tokens.Role);
     }
+
+    [Fact]
+    public async Task LoginAsync_WrongPassword_ReturnsFalse()
+    {
+        // Arrange
+        await _client.RegisterAsync(Username, Password, Roles.LibraryUser);
+
+        // Act
+        var loggedIn = await _client.LoginAsync(Username, "wrong");
+
+        // Assert
+        Assert.False(loggedIn);
+        Assert.False(_tokens.IsLoggedIn);
+    }
 }
