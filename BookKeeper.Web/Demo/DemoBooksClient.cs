@@ -17,7 +17,9 @@ public class DemoBooksClient : IBooksClient
 
     public Task<List<BookDto>> GetBooksAsync()
     {
-        return Task.FromResult(_books.GetBooks().Select(ToDto).ToList());
+        // The librarian sees every book, and a library user only the available ones, as in BooksController.
+        var books = _tokens.Role == Roles.Librarian ? _books.GetBooks() : _books.GetAvailableBooks();
+        return Task.FromResult(books.Select(ToDto).ToList());
     }
 
     public Task AddBookAsync(string title, string author) => Task.CompletedTask;
