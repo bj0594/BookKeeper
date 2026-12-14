@@ -37,7 +37,11 @@ public class DemoBooksClient : IBooksClient
         return Task.CompletedTask;
     }
 
-    public Task DeleteBookAsync(Guid id) => Task.CompletedTask;
+    public Task DeleteBookAsync(Guid id)
+    {
+        _books.DeleteBook(id);
+        return Task.CompletedTask;
+    }
 
     public Task<List<BookDto>> GetLoansAsync()
     {
