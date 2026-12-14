@@ -115,4 +115,20 @@ public class DemoBooksClientTests
         // Assert
         Assert.Empty(_books.GetBooks());
     }
+
+    [Fact]
+    public async Task DeleteBookAsync_LoanedBook_ThrowsConflictWithMessage()
+    {
+        // Arrange
+        LogIn(Roles.Librarian);
+        var dune = _books.AddBook("Dune", "Frank Herbert");
+        _books.LoanBook(dune.Id, Guid.NewGuid());
+
+        // Act
+        var ex = await Assert.ThrowsAsync<HttpRequestException>(() => _client.DeleteBookAsync(dune.Id));
+
+        // Assert
+        Assert.Equal(HttpStatusCode.Conflict, ex.StatusCode);
+        Assert.Equal("Book must be returned before deleting.", ex.Message);
+    }
 }
