@@ -29,4 +29,19 @@ public class DemoAuthClientTests
         // Assert
         Assert.True(registered);
     }
+
+    [Fact]
+    public async Task LoginAsync_RegisteredUser_SetsTokenAndRole()
+    {
+        // Arrange
+        await _client.RegisterAsync(Username, Password, Roles.LibraryUser);
+
+        // Act
+        var loggedIn = await _client.LoginAsync(Username, Password);
+
+        // Assert
+        Assert.True(loggedIn);
+        Assert.True(_tokens.IsLoggedIn);
+        Assert.Equal(Roles.LibraryUser, _tokens.Role);
+    }
 }
