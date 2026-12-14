@@ -20,6 +20,7 @@ public class BooksPageTests : BunitContext
     {
         Services.AddSingleton<IBooksClient>(_client);
         Services.AddSingleton(_tokens);
+        Services.AddSingleton<NavigationManager>(new BasePathNavigationManager());
     }
 
     // A book that is not loaned, for tests where the values don't matter.
@@ -137,7 +138,7 @@ public class BooksPageTests : BunitContext
         Render<BooksPage>();
 
         // Assert
-        Assert.EndsWith("/login", navigation.Uri);
+        Assert.Equal(BasePathNavigationManager.AppBaseUri + "login", navigation.Uri);
     }
 
     [Fact]
