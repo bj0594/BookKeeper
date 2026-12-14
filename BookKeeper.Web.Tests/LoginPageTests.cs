@@ -14,6 +14,7 @@ public class LoginPageTests : BunitContext
     public LoginPageTests()
     {
         Services.AddSingleton<IAuthClient>(_auth);
+        Services.AddSingleton<NavigationManager>(new BasePathNavigationManager());
     }
 
     [Fact]
@@ -42,6 +43,6 @@ public class LoginPageTests : BunitContext
         page.Find("form").Submit();
 
         // Assert
-        page.WaitForAssertion(() => Assert.EndsWith("/books", navigation.Uri));
+        page.WaitForAssertion(() => Assert.Equal(BasePathNavigationManager.AppBaseUri + "books", navigation.Uri));
     }
 }
