@@ -9,7 +9,10 @@
     @if (Tokens.IsLoggedIn)
     {
         <a href="books">Books</a>
-        <a href="loans">My loans</a>
+        @if (Tokens.Role == "LibraryUser")
+        {
+            <a href="loans">My loans</a>
+        }
         <span class="spacer"></span>
         <a href="logout">Log out</a>
     }
