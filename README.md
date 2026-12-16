@@ -17,13 +17,13 @@ From the repository root:
 dotnet test
 ```
 
-This runs 81 tests:
+This runs 87 tests:
 - 12 domain tests for `BookService` (`BookKeeper.Tests/Domain`)
 - 26 API contract tests, one for each line in `Documentation/api.md`: 18 for `/books` and 8 for `/auth` (`BookKeeper.Tests/Api`)
 - 1 startup test that checks that the API refuses to start without a valid JWT key (`BookKeeper.Tests/Api/StartupTests.cs`)
 - 1 CORS test that checks that the browser may call the API from the frontend (`BookKeeper.Tests/Api/CorsTests.cs`)
-- 23 frontend tests for the pages and the API client (`BookKeeper.Web.Tests`)
-- 18 tests for the live demo: the demo clients, the demo data and the banner (`BookKeeper.Web.Tests/Demo*Tests.cs`)
+- 26 frontend tests for the pages, the menu and the API client (`BookKeeper.Web.Tests`)
+- 21 tests for the live demo: the demo clients, the demo data and the banner (`BookKeeper.Web.Tests/Demo*Tests.cs`)
 
 The tests use `FakeBookRepository` and `FakeUserRepository`, so they do not need Docker or a database. `BookKeeperFactory` gives the API a test JWT key, so the tests need no `.env` or user-secrets either. The API tests register and log in through the API, and send the token like a real client. The frontend tests render the pages with bUnit and a fake API client, so they do not need the API. `BasePathNavigationManager` runs the pages under `/BookKeeper/`, as on GitHub Pages.
 
