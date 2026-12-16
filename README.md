@@ -2,7 +2,7 @@
 
 BookKeeper is a small library system. Users register and log in with a JWT, and have one of two roles: the librarian adds and deletes books and sees every book, and library users see the available books, loan them, see their own loans and return them. Each loan is tied to the user who made it, so a user only sees and returns their own loans. The domain logic and the API contract were both built with test-driven development (red, green, refactor). The API stores the books in PostgreSQL through EF Core, a Blazor WebAssembly frontend lets users do the whole flow in the browser, and the whole system runs with Docker Compose.
 
-**Live demo:** https://bj0594.github.io/BookKeeper/. Log in as `librarian` or `reader`, with the password `demo`. The demo runs in the browser without the API: it uses the same rules from `BookKeeper.Core`, and reloading the page starts it over. See [Use the live demo](#use-the-live-demo).
+**Live demo:** https://bj0594.github.io/BookKeeper/. Log in with the **Librarian** or **Reader** button at the top, or type `librarian` or `reader`, with the password `demo`. The demo runs in the browser without the API: it uses the same rules from `BookKeeper.Core`, and reloading the page starts it over. See [Use the live demo](#use-the-live-demo).
 
 ## Requirements
 
@@ -137,6 +137,8 @@ The login lasts while the tab is open. Reloading the page (F5) logs you out, and
 ## Use the live demo
 
 https://bj0594.github.io/BookKeeper/ is the same frontend, published by `.github/workflows/pages.yml` on each push to `master`. GitHub Pages only serves files, so there is no API: the workflow writes `"Demo": true` to `appsettings.json`, and `Program.cs` gives the pages `DemoBooksClient` and `DemoAuthClient` instead of the API clients. They use `BookService` and the fake repositories from `BookKeeper.Core` in the browser, so the rules are the same.
+
+The banner at the top has a button per account, so you can log in without typing.
 
 - `librarian` / `demo`: add and delete books. The Hobbit is loaned, so deleting it shows the error message.
 - `reader` / `demo`: The Hobbit is under **My loans**. Return it, and loan other books.
