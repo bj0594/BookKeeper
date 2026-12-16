@@ -172,7 +172,7 @@ Live demo:
 - [x] The banner with the demo accounts is shown only in the demo
 - [x] The buttons in the banner log in as librarian or reader, and are gone when logged in
 - [x] The menu shows only the links for who is logged in
-- [ ] Phone: the demo is easy to use, with the buttons in the banner and the menu on one line
+- [ ] Phone: the demo is easy to use, with the buttons in the banner, and the menu as buttons of the same width under the name
 - [x] The smoke test finds the demo on GitHub Pages, with the base href and Demo set
 
 Manual checks (live demo, on https://bj0594.github.io/BookKeeper/):
