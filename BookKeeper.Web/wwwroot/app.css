@@ -276,17 +276,44 @@ p {
     color: var(--muted);
 }
 
-/* The live demo on GitHub Pages: a note card under the shelf, with the accounts to log in with. */
+/* The live demo on GitHub Pages: a note card under the shelf. Logged out, it has a button per account,
+   so a visitor can try both roles without typing. */
 .demo-banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1rem;
     box-sizing: border-box;
     width: min(760px, calc(100% - 2rem));
     margin: 1.25rem auto 0;
-    padding: 0.7rem 1rem;
+    padding: 0.6rem 1rem;
     background: var(--card);
     border: 1px solid var(--border);
     border-left: 4px solid var(--gold);
     border-radius: 4px;
-    font-size: 0.95rem;
+    font-size: 0.92rem;
+}
+
+.demo-banner p {
+    margin: 0;
+    color: var(--ink);
+}
+
+.demo-logins {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.demo-logins button {
+    padding: 0.3rem 0.8rem;
+}
+
+.demo-banner .demo-accounts {
+    flex-basis: 100%;
+    color: var(--muted);
+    font-size: 0.82rem;
 }
 
 .demo-banner code {
@@ -294,9 +321,10 @@ p {
     border-radius: 3px;
     background: #efe6d2;
     font-family: ui-monospace, Consolas, monospace;
+    white-space: nowrap;
 }
 
-/* On a phone the shelf wraps, so every link fits. */
+/* On a phone the shelf wraps if it must, and the buttons are big enough for a finger. */
 @media (max-width: 600px) {
     nav {
         flex-wrap: wrap;
@@ -314,5 +342,10 @@ p {
 
     h1 {
         font-size: 1.8rem;
+    }
+
+    button,
+    .button {
+        padding: 0.65rem 1.1rem;
     }
 }
