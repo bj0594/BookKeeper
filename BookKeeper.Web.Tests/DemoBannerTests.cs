@@ -1,5 +1,7 @@
 using Bunit;
+using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
+using BookKeeper.Web.Api;
 using BookKeeper.Web.Components.Layout;
 using BookKeeper.Web.Demo;
 
@@ -8,6 +10,13 @@ namespace BookKeeper.Web.Tests;
 // The banner tells a visitor of the live demo how to log in.
 public class DemoBannerTests : BunitContext
 {
+    private readonly FakeAuthClient _auth = new();
+
+    public DemoBannerTests()
+    {
+        Services.AddSingleton<IAuthClient>(_auth);
+    }
+
     [Fact]
     public void DemoBanner_DemoOn_ShowsTheAccounts()
     {
@@ -35,5 +44,24 @@ public class DemoBannerTests : BunitContext
 
         // Assert
         Assert.Empty(banner.FindAll(".demo-banner"));
+    }
+
+    [Fact]
+    public void DemoBanner_LogInAsLibrarian_LogsInAndGoesToBooks()
+    {
+        // Arrange
+        Services.AddSingleton(new DemoMode(true));
+        var navigation = new BasePathNavigationManager();
+        Services.AddSingleton<NavigationManager>(navigation);
+        _auth.Succeeds = true;
+        var banner = Render<DemoBanner>();
+
+        // Act
+        banner.Find("button.librarian").Click();
+
+        // Assert
+        Assert.Equal("librarian", _auth.LastUsername);
+        Assert.Equal("demo", _auth.LastPassword);
+        Assert.Equal(BasePathNavigationManager.AppBaseUri + "books", navigation.Uri);
     }
 }
