@@ -12,6 +12,7 @@
         <div class="demo-logins">
             <span>Log in as</span>
             <button type="button" class="librarian" @onclick="() => LogInAs(DemoData.LibrarianName)">Librarian</button>
+            <button type="button" class="reader loan" @onclick="() => LogInAs(DemoData.ReaderName)">Reader</button>
         </div>
         <p class="demo-accounts">Or type <code>@DemoData.LibrarianName</code> or <code>@DemoData.ReaderName</code>, with the password <code>@DemoData.Password</code>.</p>
     </aside>
