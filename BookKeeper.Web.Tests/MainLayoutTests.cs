@@ -47,4 +47,18 @@ public class MainLayoutTests : BunitContext
         // Assert
         Assert.Equal(new string?[] { "", "books", "logout" }, links);
     }
+
+    [Fact]
+    public void MainLayout_LibraryUser_ShowsBooksLoansAndLogOut()
+    {
+        // Arrange
+        _tokens.Token = "token";
+        _tokens.Role = "LibraryUser";
+
+        // Act
+        var links = Links();
+
+        // Assert
+        Assert.Equal(new string?[] { "", "books", "loans", "logout" }, links);
+    }
 }
