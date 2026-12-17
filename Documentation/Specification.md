@@ -174,6 +174,7 @@ Live demo:
 - [x] The menu shows only the links for who is logged in
 - [ ] Phone: the demo is easy to use, with the buttons in the banner, and the menu as buttons of the same width under the name
 - [ ] Logged out: the shelf has only the name, and the start page has Log in and Register once, under a heading that says what the site is for
+- [x] The start page: Log in and Register for a visitor, and the way to the books for a user who is logged in (HomeTests)
 - [x] The smoke test finds the demo on GitHub Pages, with the base href and Demo set
 
 Manual checks (live demo, on https://bj0594.github.io/BookKeeper/):
