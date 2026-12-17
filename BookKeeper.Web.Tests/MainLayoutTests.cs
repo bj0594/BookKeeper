@@ -25,13 +25,13 @@ public class MainLayoutTests : BunitContext
     }
 
     [Fact]
-    public void MainLayout_LoggedOut_ShowsLogInAndRegister()
+    public void MainLayout_LoggedOut_ShowsOnlyTheName()
     {
         // Act
         var links = Links();
 
-        // Assert
-        Assert.Equal(new string?[] { "", "login", "register" }, links);
+        // Assert: the start page and the login page have Log in and Register themselves
+        Assert.Equal(new string?[] { "" }, links);
     }
 
     [Fact]
