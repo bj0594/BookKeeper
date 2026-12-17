@@ -1,9 +1,18 @@
 @page "/"
+@using BookKeeper.Web.Api
+@inject TokenStore Tokens
 
 @* The name is in the shelf at the top, so the heading says what the site is for. *@
 <h1>Find a book, loan it, and return it</h1>
 <p>The librarian adds and deletes the books.</p>
 <p>
-    <a class="button" href="login">Log in</a>
-    <a class="button secondary" href="register">Register</a>
+    @if (Tokens.IsLoggedIn)
+    {
+        <a class="button" href="books">Books</a>
+    }
+    else
+    {
+        <a class="button" href="login">Log in</a>
+        <a class="button secondary" href="register">Register</a>
+    }
 </p>
