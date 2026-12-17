@@ -173,6 +173,7 @@ Live demo:
 - [x] The buttons in the banner log in as librarian or reader, and are gone when logged in
 - [x] The menu shows only the links for who is logged in
 - [ ] Phone: the demo is easy to use, with the buttons in the banner, and the menu as buttons of the same width under the name
+- [ ] Logged out: the shelf has only the name, and the start page has Log in and Register once, under a heading that says what the site is for
 - [x] The smoke test finds the demo on GitHub Pages, with the base href and Demo set
 
 Manual checks (live demo, on https://bj0594.github.io/BookKeeper/):
@@ -230,7 +231,7 @@ Later questions:
 - Decision (frontend): The pages show only the buttons the user's role may use. The API still checks the role, so a wrong role gives 403 anyway
 - Decision (frontend): The frontend runs in Docker Compose on port 5100. It does not go through Traefik
 - Limitation (frontend): The token is kept only while the tab is open. Reloading the page or an expired token (one hour) logs the user out
-- Decision (frontend): The menu shows only the links the user can use: Log in and Register when logged out, Books and Log out for the librarian, and My loans too for a library user. It reads TokenStore, and is drawn again at each address (this replaces the limitation that the menu showed every link to everyone)
+- Decision (frontend): The menu shows only the links the user can use: only the name when logged out (the start page and the login page have Log in and Register), Books and Log out for the librarian, and My loans too for a library user. It reads TokenStore, and is drawn again at each address (this replaces the limitation that the menu showed every link to everyone)
 - Decision (live demo): The frontend runs in the browser (Blazor WebAssembly), so it can be published on GitHub Pages, which only serves files. In Docker Compose, nginx serves the same files, and the browser calls the API on http://localhost:8080/ (ApiBaseUrl in wwwroot/appsettings.json). The API allows the frontend's addresses (Cors:Origins in appsettings.json)
 - Decision (live demo): On GitHub Pages there is no API, so pages.yml writes "Demo": true to appsettings.json. Then Program.cs gives the pages DemoBooksClient and DemoAuthClient instead of the API clients. They use BookService and the fake repositories from Core in the browser, so the rules are the same as in the API, and the pages don't know the difference
 - Decision (live demo): The demo starts with two accounts (librarian and reader, password demo) and five books, one loaned by the reader (DemoData). A banner shows the accounts, only in the demo
