@@ -2,7 +2,8 @@
 @using BookKeeper.Web.Api
 @inject TokenStore Tokens
 
-@* The shelf: only the links the user can use now. The layout gets a new Body at each address, so it is drawn
+@* The shelf: only the links the user can use now. Logged out it is only the name: the start page and the login page
+   have Log in and Register themselves. The layout gets a new Body at each address, so it is drawn
    again after logging in or out (the login page and the logout page both go to another address). *@
 <nav>
     <a href="">BookKeeper</a>
@@ -15,12 +16,6 @@
         }
         <span class="spacer"></span>
         <a href="logout">Log out</a>
-    }
-    else
-    {
-        <span class="spacer"></span>
-        <a href="login">Log in</a>
-        <a href="register">Register</a>
     }
 </nav>
 
