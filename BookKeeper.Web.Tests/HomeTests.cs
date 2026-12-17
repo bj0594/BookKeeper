@@ -27,4 +27,18 @@ public class HomeTests : BunitContext
         // Assert
         Assert.Equal(new string?[] { "login", "register" }, buttons);
     }
+
+    [Fact]
+    public void Home_LoggedIn_LeadsToTheBooks()
+    {
+        // Arrange: the name in the shelf leads here, also for a user who is logged in
+        _tokens.Token = "token";
+        _tokens.Role = "Librarian";
+
+        // Act
+        var buttons = Buttons();
+
+        // Assert
+        Assert.Equal(new string?[] { "books" }, buttons);
+    }
 }
